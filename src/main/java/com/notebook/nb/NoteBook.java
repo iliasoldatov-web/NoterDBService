@@ -31,9 +31,5 @@ public class NoteBook {
         return noteBookService.getNotes(what);
 
     }
-    @RequestMapping(value="/notes_", method= RequestMethod.GET)
-    public ArrayList<String> getNotes_(String what) {
-        return noteBookService.getNotes_(what);
 
-    }
 }
