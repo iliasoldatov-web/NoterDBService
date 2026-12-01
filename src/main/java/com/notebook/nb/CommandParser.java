@@ -14,16 +14,8 @@ public class CommandParser {
         String[] str = request.split("#");
         String method = str[0];
         System.out.println("method "+method);
+        String what;
         switch(method.toUpperCase()) {
-            case "GET":
-                String what = request.substring(4).toUpperCase();
-                if(what.lastIndexOf("#")== what.length()-1) {
-                    what = what.substring(0, what.length()-1);
-                }
-                System.out.println("what = " + what);
-                command.setType("GET");
-                command.setHash(what);
-                break;
             case "ADD":
             case "PUT":
                 String whatWithMessage = request.substring(4);
@@ -57,8 +49,25 @@ public class CommandParser {
                 break;
             case "REM":
                 break;
+            case "GET":
+                what = request.substring(4).toUpperCase();
+                if(what.lastIndexOf("#")== what.length()-1) {
+                    what = what.substring(0, what.length()-1);
+                }
+                System.out.println("what = " + what);
+                command.setType("GET");
+                command.setHash(what);
+                break;
             default:
-                throw new RuntimeException("unknown method");
+                what = request.substring(0).toUpperCase();
+                if(what.lastIndexOf("#")== what.length()-1) {
+                    what = what.substring(0, what.length()-1);
+                }
+                System.out.println("what = " + what);
+                command.setType("GET");
+                command.setHash(what);
+
+
         }
 
 
