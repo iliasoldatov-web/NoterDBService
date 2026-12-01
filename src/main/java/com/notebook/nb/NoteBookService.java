@@ -54,7 +54,11 @@ public class NoteBookService {
         return ps;
     }
 
-
+    public Command getParse(String what){
+        CommandParser commandParser = new CommandParser(what);
+        Command command = commandParser.parse();
+        return command;
+    }
 
 
 }

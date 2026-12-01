@@ -1,0 +1,69 @@
+package com.notebook.nb;
+
+import java.util.ArrayList;
+
+public class CommandParser {
+    String request;
+    CommandParser(String request){
+        this.request = request;
+    }
+
+    public Command parse(){
+        Command command = new Command();
+        request=request.replaceAll("%23","#");
+        String[] str = request.split("#");
+        String method = str[0];
+        System.out.println("method "+method);
+        switch(method.toUpperCase()) {
+            case "GET":
+                String what = request.substring(4).toUpperCase();
+                if(what.lastIndexOf("#")== what.length()-1) {
+                    what = what.substring(0, what.length()-1);
+                }
+                System.out.println("what = " + what);
+                command.setType("GET");
+                command.setHash(what);
+                break;
+            case "ADD":
+            case "PUT":
+                String whatWithMessage = request.substring(4);
+                System.out.println("whatWithMessage = " + whatWithMessage);
+                int lastHash = whatWithMessage.lastIndexOf("#");
+                String hash=whatWithMessage.substring(0,lastHash).toUpperCase();
+                System.out.println("hash = " + hash);
+                String message = whatWithMessage.substring(lastHash+1);
+                System.out.println("message = " + message);
+                command.setType("ADD");
+                command.setHash(hash);
+                command.setMessage(message);
+
+                break;
+            case "HELP":
+                command.setType("HELP");
+                break;
+            case "HASHS":
+                String hashToFind = request.replace("HASHS#","");
+                System.out.println("hash="+hashToFind);
+                command.setType("HASHS");
+                break;
+            case "DEL":
+                what = request.substring(4).toUpperCase();
+                if(what.lastIndexOf("#")== what.length()-1) {
+                    what = what.substring(0, what.length()-1);
+                }
+                System.out.println("what delete = " + what);
+                command.setType("DEL");
+                command.setHash(what);
+                break;
+            case "REM":
+                break;
+            default:
+                throw new RuntimeException("unknown method");
+        }
+
+
+
+
+        return command;
+    }
+}
