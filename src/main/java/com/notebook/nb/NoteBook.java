@@ -4,10 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,10 +22,13 @@ public class NoteBook {
         System.out.println("NoteBook");
     }
 
-    @RequestMapping(value="/notes/{what}", method= RequestMethod.GET)
-    public List<Note> getNotes(String what) {
+    @RequestMapping(value="/notes", method= RequestMethod.GET)
+    public NoteDto getNotes(@RequestParam String tgUserId, @RequestParam String what) {
+        System.out.println("user_id=<"+tgUserId + "> what=<"+what+">");
         log.info("call for notes");
-        return noteBookService.getNotes(what);
+        List<Note> nl =noteBookService.getNotes(tgUserId, what);
+        NoteDto ndto = new NoteDto(nl);
+        return ndto;
 
     }
 

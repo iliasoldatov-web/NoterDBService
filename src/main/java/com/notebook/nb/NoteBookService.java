@@ -18,12 +18,13 @@ public class NoteBookService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public List<Note> getNotes(String what) {
-        String tgUserId="12974543234";
+    public List<Note> getNotes(String tgUserId, String what) {
+        //String tgUserId="12974543234";
         List<Note> ps;
             RowMapper<Note> rm = new RowMapper<>(){
                 @Override
                 public Note mapRow(ResultSet resultSet, int rowNum) throws SQLException {
+                    System.out.println(resultSet);
                     return new Note(resultSet.getInt("id")
                             ,resultSet.getInt("tg_user_id")
                             ,resultSet.getString("msg")
@@ -31,7 +32,8 @@ public class NoteBookService {
 
                 }
             };
-
+            what = what.replaceAll("%23","#");
+            System.out.println("user_id=<"+tgUserId + "> what=<"+what+">");
             ps=jdbcTemplate.query("""
                      select n.id, n.tg_user_id, n.msg, n.hash from nb_notes n, nb_tg_users u    
                      where n.tg_user_id = u.id 
@@ -46,7 +48,9 @@ public class NoteBookService {
                                 ,resultSet.getString("hash")
                         )*/
                     );
-
+            for(Note note : ps){
+                System.out.println("result "+ note);
+            }
         return ps;
     }
 

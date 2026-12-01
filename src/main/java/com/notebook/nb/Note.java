@@ -1,6 +1,11 @@
 package com.notebook.nb;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Table;
+
+@Table(name="nb_notes")
 public class Note {
+
     public int getId() {
         return id;
     }
@@ -16,7 +21,7 @@ public class Note {
     public void setId(int id) {
         this.id = id;
     }
-
+    @Column(name="id")
     int id;
 
     public int getTgUserId() {
@@ -26,7 +31,7 @@ public class Note {
     public void setTgUserId(int tgUserId) {
         this.tgUserId = tgUserId;
     }
-
+    @Column(name="tg_user_id")
     int tgUserId;
 
     public String getMsg() {
@@ -36,8 +41,9 @@ public class Note {
     public void setMsg(String msg) {
         this.msg = msg;
     }
-
+    @Column(name="msg")
     String msg;
+    @Column(name="hash")
     String hash;
 
     public String getHash() {
@@ -48,5 +54,8 @@ public class Note {
         this.hash = hash;
     }
 
-
+    @Override
+    public String toString(){
+        return this.getHash() + " " + this.getMsg();
+    }
 }
