@@ -21,9 +21,20 @@ public class CommandParser {
                 String whatWithMessage = request.substring(4);
                 System.out.println("whatWithMessage = " + whatWithMessage);
                 int lastHash = whatWithMessage.lastIndexOf("#");
+                if(lastHash==-1){
+                    command.setType("ERROR");
+                    command.setMessage("Ошибка при распознавании команды добавления заметки. Формат должен быть такой ADD#HASH1#HASH2#...#HASHN#текст заметки");
+                    return command;
+                }
+
                 String hash=whatWithMessage.substring(0,lastHash).toUpperCase();
                 System.out.println("hash = " + hash);
                 String message = whatWithMessage.substring(lastHash+1);
+                if(message==null || message.length()==0){
+                    command.setType("ERROR");
+                    command.setMessage("Ошибка при распознавании команды добавления заметки. Текст заметки не должен быть пустой.");
+                    return command;
+                }
                 System.out.println("message = " + message);
                 command.setType("ADD");
                 command.setHash(hash);
