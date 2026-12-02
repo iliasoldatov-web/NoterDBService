@@ -1,6 +1,15 @@
 package com.notebook.nb;
 
 public class Command {
+    public String getTgUserId() {
+        return tgUserId;
+    }
+
+    public void setTgUserId(String tgUserId) {
+        this.tgUserId = tgUserId;
+    }
+
+    String tgUserId;
     String type;
     String hash;
     String message;

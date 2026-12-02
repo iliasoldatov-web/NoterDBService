@@ -12,6 +12,8 @@ import java.util.List;
 @Service
 public class NoteBookService {
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    AddService addService;
 
     @Autowired
     public void setJdbcTemplate(JdbcTemplate jdbcTemplate){
@@ -60,5 +62,8 @@ public class NoteBookService {
         return command;
     }
 
+    public String addNote(String tgUserId, String hash, String message){
+        return addService.addNote(tgUserId, hash, message );
+    }
 
 }
