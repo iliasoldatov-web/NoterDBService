@@ -62,6 +62,21 @@ public class NoteBookService {
                     System.out.println("result "+ note);
                 }
             }
+            //если и тут ничего не нашли, то ищем по содержимому заметок
+            if(ps.size()==0){
+                System.out.println("try to find by msg %%");
+                ps=jdbcTemplate.query("""
+                         select n.id, n.tg_user_id, n.msg, n.hash from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
+                         where n.tg_user_id = u.id 
+                         and u.tg_id =?
+                         and nnh.note_id =n.id and nnh.ht_id =nh.id
+                         and upper(n.msg) like all (select '%'||unnest(string_to_array(?, '#'))||'%')
+                         """, new Object[]{tgUserId, what.toUpperCase()}, rm
+                );
+                for(Note note : ps){
+                    System.out.println("result "+ note);
+                }
+            }
 
 
         return ps;
