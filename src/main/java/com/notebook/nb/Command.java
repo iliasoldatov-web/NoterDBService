@@ -12,7 +12,18 @@ public class Command {
     String tgUserId;
     String type;
     String hash;
+
+    public void setFileBase64(String fileBase64) {
+        this.fileBase64 = fileBase64;
+    }
+
     String message;
+
+    public String getFileBase64() {
+        return fileBase64;
+    }
+
+    String fileBase64;
 
     public void setType(String type) {
         this.type = type;

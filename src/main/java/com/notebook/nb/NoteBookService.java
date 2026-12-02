@@ -88,8 +88,8 @@ public class NoteBookService {
         return command;
     }
 
-    public String addNote(String tgUserId, String hash, String message){
-        return addService.addNote(tgUserId, hash, message );
+    public String addNote(String tgUserId, String hash, String message, String fileBase64){
+        return addService.addNote(tgUserId, hash, message, fileBase64 );
     }
 
 }

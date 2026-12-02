@@ -47,11 +47,10 @@ public class NoteBook {
     public String addNote(@RequestBody Command command) {
         System.out.println("add note user_id=<"+command.getTgUserId() + "> what=<"+command.getHash()+">" + " "+ command.getMessage());
         log.info("call for add note");
-        String result =noteBookService.addNote(command.getTgUserId(), command.getHash(), command.getMessage());
+        String result =noteBookService.addNote(command.getTgUserId(), command.getHash(), command.getMessage(), command.getFileBase64());
         return result;
 
     }
-
 
 
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Base64;
 import java.util.List;
 
 /**Добавление заметки
@@ -21,7 +22,7 @@ public class AddService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public String addNote(String tgUserId, String hash, String message){
+    public String addNote(String tgUserId, String hash, String message, String fileBase64){
         String[] splitHash = hash.split("#");
         //добавляем само сообщение
 
@@ -32,7 +33,17 @@ public class AddService {
             List<BigDecimal> resultId = jdbcTemplate.query("select id from nb_tg_users where tg_id=?", new Object[]{tgUserId}, (ResultSet resultSet, int rowNum) -> new BigDecimal(resultSet.getInt("id")));
             BigDecimal userId = resultId.get(0);
             System.out.println("userId="+userId);
-            jdbcTemplate.update("insert into nb_notes(id, tg_user_id, msg, hash) values(?,?,?,?)", new Object[]{idNote, userId, message, hash});
+            //если есть файл то его нужно записать в поле
+            byte[] fileBytes=null;
+            if(fileBase64!=null && fileBase64.length()>0){
+                // Убираем префикс data:..., если он присутствует
+                if (fileBase64.contains(",")) {
+                    fileBase64 = fileBase64.split(",")[1];
+                }
+                fileBytes = Base64.getDecoder().decode(fileBase64);
+            }
+
+            jdbcTemplate.update("insert into nb_notes(id, tg_user_id, msg, hash, doc) values(?,?,?,?,?)", new Object[]{idNote, userId, message, hash, fileBytes});
             System.out.println("inserted nb_notes");
 
             //добавляем хеши
