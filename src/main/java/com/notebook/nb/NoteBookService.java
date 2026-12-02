@@ -37,7 +37,7 @@ public class NoteBookService {
             what = what.replaceAll("%23","#");
             System.out.println("user_id=<"+tgUserId + "> what=<"+what+">");
             ps=jdbcTemplate.query("""
-                     select n.id, n.tg_user_id, n.msg, n.hash from nb_notes n, nb_tg_users u    
+                     select distinct n.id, n.tg_user_id, n.msg, n.hash from nb_notes n, nb_tg_users u    
                      where n.tg_user_id = u.id 
                      and u.tg_id =? 
                      and (select count(*) from nb_notes_hts nnh, nb_hts nh  where nnh.note_id =n.id and nnh.ht_id =nh.id and nh.ht in (select unnest(string_to_array(?, '#'))))
