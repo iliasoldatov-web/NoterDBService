@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.Base64;
 import java.util.List;
 
@@ -14,7 +13,7 @@ import java.util.List;
  *
  */
 @Service
-public class AddService {
+public class AddNoteService {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
