@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Command {
+public class Request {
     public String getTgUserId() {
         return tgUserId;
     }

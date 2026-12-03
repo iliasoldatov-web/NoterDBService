@@ -21,7 +21,7 @@ public class AddNoteService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public String addNote(Command command){
+    public String addNote(Request command){
         String tgUserId = command.getTgUserId();
         String hash = command.getHash();
         String message = command.getMessage();

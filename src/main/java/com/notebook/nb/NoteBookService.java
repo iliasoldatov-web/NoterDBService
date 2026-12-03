@@ -23,13 +23,13 @@ public class NoteBookService {
         return getService.getNotes(tgUserId, what);
     }
 
-    public Command getParse(String what, String commandType){
-        CommandParser commandParser = new CommandParser(what, commandType);
-        Command command = commandParser.parse();
+    public Request getParse(String what, String commandType){
+        RequestParser commandParser = new RequestParser(what, commandType);
+        Request command = commandParser.parse();
         return command;
     }
 
-    public String addNote(Command command){
+    public String addNote(Request command){
         return addService.addNote(command);
     }
 

@@ -3,10 +3,8 @@ package com.notebook.nb;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -33,18 +31,18 @@ public class NoteBook {
     }
 
     @RequestMapping(value="/parse", method= RequestMethod.GET)
-    public Command getParse(@RequestParam String what, @RequestParam String commandType ) {
+    public Request getParse(@RequestParam String what, @RequestParam String commandType ) {
         System.out.println("what=<"+what+">");
 
         log.info("call for parse");
-        Command command =noteBookService.getParse(what, commandType);
+        Request command =noteBookService.getParse(what, commandType);
         return command;
 
     }
 
     @RequestMapping(value="/notes", method= RequestMethod.POST)
     @ResponseBody
-    public String addNote(@RequestBody Command command) {
+    public String addNote(@RequestBody Request command) {
         System.out.println("add note user_id=<"+command.getTgUserId() + "> what=<"+command.getHash()+">" + " "+ command.getMessage());
         log.info("call for add note");
         String result =noteBookService.addNote(command);

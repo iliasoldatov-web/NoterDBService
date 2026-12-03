@@ -1,17 +1,15 @@
 package com.notebook.nb;
 
-import java.util.ArrayList;
-
-public class CommandParser {
+public class RequestParser {
     String request;
     String commandType;
-    CommandParser(String request, String commandType){
+    RequestParser(String request, String commandType){
         this.request = request;
         this.commandType=commandType;
     }
 
-    public Command parse(){
-        Command command = new Command();
+    public Request parse(){
+        Request command = new Request();
         request = request.replaceAll("%23", "#");
         if(commandType!=null && commandType.length()>0){
             //если команда уже известна заранее,
