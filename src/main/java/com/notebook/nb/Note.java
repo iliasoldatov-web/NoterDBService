@@ -2,8 +2,12 @@ package com.notebook.nb;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 @Table(name="nb_notes")
+@Getter
+@Setter
 public class Note {
 
     public int getId() {
@@ -12,17 +16,32 @@ public class Note {
     Note(){
 
     }
-    Note(int id, int tgUserId, String msg, String hash){
+    Note(int id, int tgUserId, String msg, String hash, byte[] docBytes, String fileName, String mimeType){
         this.id=id;
         this.tgUserId = tgUserId;
         this.msg=msg;
         this.hash=hash;
+        this.docBytes=docBytes;
+        this.fileName=fileName;
+        this.mimeType=mimeType;
     }
     public void setId(int id) {
         this.id = id;
     }
     @Column(name="id")
-    int id;
+    private int id;
+    private String fileName;
+    private String mimeType;
+
+    public byte[] getDocBytes() {
+        return docBytes;
+    }
+
+    public void setDocBytes(byte[] docBytes) {
+        this.docBytes = docBytes;
+    }
+
+    private byte[]  docBytes;
 
     public int getTgUserId() {
         return tgUserId;
@@ -32,7 +51,7 @@ public class Note {
         this.tgUserId = tgUserId;
     }
     @Column(name="tg_user_id")
-    int tgUserId;
+    private int tgUserId;
 
     public String getMsg() {
         return msg;
@@ -42,9 +61,9 @@ public class Note {
         this.msg = msg;
     }
     @Column(name="msg")
-    String msg;
+    private String msg;
     @Column(name="hash")
-    String hash;
+    private String hash;
 
     public String getHash() {
         return hash;

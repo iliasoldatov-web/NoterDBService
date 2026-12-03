@@ -30,14 +30,18 @@ public class NoteBookService {
                     return new Note(resultSet.getInt("id")
                             ,resultSet.getInt("tg_user_id")
                             ,resultSet.getString("msg")
-                            ,resultSet.getString("hash"));
+                            ,resultSet.getString("hash")
+                            ,resultSet.getBytes("doc")
+                            ,resultSet.getString("file_name")
+                            ,resultSet.getString("mime_type")
+                    );
 
                 }
             };
             what = what.replaceAll("%23","#");
             System.out.println("user_id=<"+tgUserId + "> what=<"+what+">");
             ps=jdbcTemplate.query("""
-                     select distinct n.id, n.tg_user_id, n.msg, n.hash from nb_notes n, nb_tg_users u    
+                     select distinct n.id, n.tg_user_id, n.msg, n.hash, n.doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u    
                      where n.tg_user_id = u.id 
                      and u.tg_id =? 
                      and (select count(*) from nb_notes_hts nnh, nb_hts nh  where nnh.note_id =n.id and nnh.ht_id =nh.id and nh.ht in (select unnest(string_to_array(?, '#'))))
@@ -51,7 +55,7 @@ public class NoteBookService {
             if(ps.size()==0){
                 System.out.println("try to find by like %%");
                 ps=jdbcTemplate.query("""
-                     select distinct n.id, n.tg_user_id, n.msg, n.hash from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
+                     select distinct n.id, n.tg_user_id, n.msg, n.hash, n.doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
                      where n.tg_user_id = u.id 
                      and u.tg_id =?
                      and nnh.note_id =n.id and nnh.ht_id =nh.id
@@ -66,7 +70,7 @@ public class NoteBookService {
             if(ps.size()==0){
                 System.out.println("try to find by msg %%");
                 ps=jdbcTemplate.query("""
-                         select distinct n.id, n.tg_user_id, n.msg, n.hash from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
+                         select distinct n.id, n.tg_user_id, n.msg, n.hash, n.doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
                          where n.tg_user_id = u.id 
                          and u.tg_id =?
                          and nnh.note_id =n.id and nnh.ht_id =nh.id
@@ -88,8 +92,8 @@ public class NoteBookService {
         return command;
     }
 
-    public String addNote(String tgUserId, String hash, String message, String fileBase64){
-        return addService.addNote(tgUserId, hash, message, fileBase64 );
+    public String addNote(Command command){
+        return addService.addNote(command);
     }
 
 }

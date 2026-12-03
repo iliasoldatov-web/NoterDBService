@@ -22,8 +22,16 @@ public class AddService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public String addNote(String tgUserId, String hash, String message, String fileBase64){
+    public String addNote(Command command){
+        String tgUserId = command.getTgUserId();
+        String hash = command.getHash();
+        String message = command.getMessage();
+        String fileBase64 = command.getFileBase64();
+        String fileName = command.getFileName();
+        String mimeType = command.getMimeType();
+
         String[] splitHash = hash.split("#");
+
         //добавляем само сообщение
 
             List<BigDecimal> resultIdNote = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> new BigDecimal(resultSet.getInt("id")));
@@ -43,7 +51,7 @@ public class AddService {
                 fileBytes = Base64.getDecoder().decode(fileBase64);
             }
 
-            jdbcTemplate.update("insert into nb_notes(id, tg_user_id, msg, hash, doc) values(?,?,?,?,?)", new Object[]{idNote, userId, message, hash, fileBytes});
+            jdbcTemplate.update("insert into nb_notes(id, tg_user_id, msg, hash, doc, file_name, mime_type) values(?,?,?,?,?,?,?)", new Object[]{idNote, userId, message, hash, fileBytes, fileName, mimeType});
             System.out.println("inserted nb_notes");
 
             //добавляем хеши

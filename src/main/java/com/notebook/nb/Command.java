@@ -1,5 +1,10 @@
 package com.notebook.nb;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class Command {
     public String getTgUserId() {
         return tgUserId;
@@ -12,6 +17,9 @@ public class Command {
     String tgUserId;
     String type;
     String hash;
+
+    String fileName;
+    String mimeType;
 
     public void setFileBase64(String fileBase64) {
         this.fileBase64 = fileBase64;
