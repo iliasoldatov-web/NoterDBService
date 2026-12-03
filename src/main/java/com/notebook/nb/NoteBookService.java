@@ -82,8 +82,8 @@ public class NoteBookService {
         return ps;
     }
 
-    public Command getParse(String what){
-        CommandParser commandParser = new CommandParser(what);
+    public Command getParse(String what, String commandType){
+        CommandParser commandParser = new CommandParser(what, commandType);
         Command command = commandParser.parse();
         return command;
     }

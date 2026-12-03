@@ -4,21 +4,38 @@ import java.util.ArrayList;
 
 public class CommandParser {
     String request;
-    CommandParser(String request){
+    String commandType;
+    CommandParser(String request, String commandType){
         this.request = request;
+        this.commandType=commandType;
     }
 
     public Command parse(){
         Command command = new Command();
-        request=request.replaceAll("%23","#");
-        String[] str = request.split("#");
-        String method = str[0];
-        System.out.println("method "+method);
+        request = request.replaceAll("%23", "#");
+        if(commandType!=null && commandType.length()>0){
+            //если команда уже известна заранее,
+            // в случае когда ее нет это GET если тектовый запрос,
+            // а если это файл то всегда ADD
+            command.setType(commandType);
+        }else {
+            //определяем команду
+            String[] str = request.split("#");
+            String method = str[0];
+            command.setType(method);
+            System.out.println("method " + method);
+        }
         String what;
-        switch(method.toUpperCase()) {
+
+        switch(command.getType().toUpperCase()) {
             case "ADD":
             case "PUT":
-                String whatWithMessage = request.substring(4);
+                String whatWithMessage=null;
+                if(commandType!=null && commandType.length()>0){
+                    whatWithMessage = request.substring(0);
+                }else{
+                    whatWithMessage = request.substring(4);
+                }
                 System.out.println("whatWithMessage = " + whatWithMessage);
                 int lastHash = whatWithMessage.lastIndexOf("#");
                 if(lastHash==-1){

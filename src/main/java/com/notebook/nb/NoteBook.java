@@ -33,11 +33,11 @@ public class NoteBook {
     }
 
     @RequestMapping(value="/parse", method= RequestMethod.GET)
-    public Command getParse(@RequestParam String what) {
+    public Command getParse(@RequestParam String what, @RequestParam String commandType ) {
         System.out.println("what=<"+what+">");
 
         log.info("call for parse");
-        Command command =noteBookService.getParse(what);
+        Command command =noteBookService.getParse(what, commandType);
         return command;
 
     }
