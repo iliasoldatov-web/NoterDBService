@@ -50,5 +50,14 @@ public class NoteBook {
 
     }
 
+    @RequestMapping(value="/notes", method= RequestMethod.DELETE)
+    public String delNotes(@RequestParam String tgUserId, @RequestParam String id) {
+        System.out.println("user_id=<"+tgUserId + "> id=<"+id+">");
+        log.info("call for notes to delete");
+        String response =noteBookService.delNotes(tgUserId, id);
+        return response;
+
+    }
+
 
 }

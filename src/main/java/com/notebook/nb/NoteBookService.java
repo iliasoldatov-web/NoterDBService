@@ -15,6 +15,9 @@ public class NoteBookService {
     GetNoteService getService;
 
     @Autowired
+    DelNoteService delService;
+
+    @Autowired
     public void setJdbcTemplate(JdbcTemplate jdbcTemplate){
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -33,4 +36,7 @@ public class NoteBookService {
         return addService.addNote(command);
     }
 
+    public String delNotes(String tgUserId, String id){
+        return delService.delNote(tgUserId, id);
+    }
 }
