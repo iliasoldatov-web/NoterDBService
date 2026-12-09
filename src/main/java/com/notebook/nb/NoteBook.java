@@ -20,6 +20,17 @@ public class NoteBook {
         System.out.println("NoteBook");
     }
 
+
+    @RequestMapping(value="/note", method= RequestMethod.GET)
+    public NoteDto getNote(@RequestParam String tgUserId, @RequestParam String id) {
+        System.out.println("user_id=<"+tgUserId + "> id=<"+id+">");
+        log.info("call for notes");
+        List<Note> nl =noteBookService.getNote(tgUserId, id);
+        NoteDto ndto = new NoteDto(nl);
+        return ndto;
+
+    }
+
     @RequestMapping(value="/notes", method= RequestMethod.GET)
     public NoteDto getNotes(@RequestParam String tgUserId, @RequestParam String what) {
         System.out.println("user_id=<"+tgUserId + "> what=<"+what+">");

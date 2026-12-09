@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -84,5 +85,37 @@ public class GetNoteService {
 
         return ps;
     }
+
+    public List<Note> getNote(String tgUserId, String id) {
+        //String tgUserId="12974543234";
+        List<Note> ps;
+        RowMapper<Note> rm = new RowMapper<>(){
+            @Override
+            public Note mapRow(@NonNull ResultSet resultSet, int rowNum) throws SQLException {
+                return new Note(resultSet.getInt("id")
+                        ,resultSet.getInt("tg_user_id")
+                        ,resultSet.getString("msg")
+                        ,resultSet.getString("hash")
+                        ,resultSet.getBytes("doc")
+                        ,resultSet.getString("file_name")
+                        ,resultSet.getString("mime_type")
+                );
+
+            }
+        };
+
+        log.info("user_id={} id={}",tgUserId, id);
+        ps=jdbcTemplate.query("""
+                     select n.id, n.tg_user_id, n.msg, n.hash, n.doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u    
+                     where n.tg_user_id = u.id 
+                     and u.tg_id =?
+                     and n.active=true 
+                     and n.id=? 
+                     """, new Object[]{tgUserId, new BigDecimal(id)}, rm
+        );
+
+        return ps;
+    }
+
 
 }

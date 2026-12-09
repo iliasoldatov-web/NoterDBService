@@ -26,6 +26,10 @@ public class NoteBookService {
         return getService.getNotes(tgUserId, what);
     }
 
+    public List<Note> getNote(String tgUserId, String id) {
+        return getService.getNote(tgUserId, id);
+    }
+
     public Request getParse(String what, String commandType){
         RequestParser commandParser = new RequestParser(what, commandType);
         Request command = commandParser.parse();
