@@ -44,21 +44,21 @@ public class NoteBook {
     }
 
     @RequestMapping(value = "/parse", method = RequestMethod.GET)
-    public Request getParse(@RequestParam String what, @RequestParam String commandType) {
+    public Request getParse(@RequestParam String what, @RequestParam String requestType) {
         System.out.println("what=<" + what + ">");
 
         log.info("call for parse");
-        Request command = noteBookService.getParse(what, commandType);
-        return command;
+        Request request = noteBookService.getParse(what, requestType);
+        return request;
 
     }
 
     @RequestMapping(value = "/notes", method = RequestMethod.POST)
     @ResponseBody
-    public String addNote(@RequestBody Request command) {
-        System.out.println("add note user_id=<" + command.getTgUserId() + "> what=<" + command.getHash() + ">" + " " + command.getMessage());
+    public String addNote(@RequestBody Request request) {
+        System.out.println("add note user_id=<" + request.getTgUserId() + "> what=<" + request.getHash() + ">" + " " + request.getMessage());
         log.info("call for add note");
-        String result = noteBookService.addNote(command);
+        String result = noteBookService.addNote(request);
         return result;
 
     }

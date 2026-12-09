@@ -30,14 +30,14 @@ public class NoteBookService {
         return getService.getNote(tgUserId, id);
     }
 
-    public Request getParse(String what, String commandType) {
-        RequestParser commandParser = new RequestParser(what, commandType);
-        Request command = commandParser.parse();
-        return command;
+    public Request getParse(String what, String requestType) {
+        RequestParser requestParser = new RequestParser(what, requestType);
+        Request request = requestParser.parse();
+        return request;
     }
 
-    public String addNote(Request command) {
-        return addService.addNote(command);
+    public String addNote(Request request) {
+        return addService.addNote(request);
     }
 
     public String delNotes(String tgUserId, String id) {

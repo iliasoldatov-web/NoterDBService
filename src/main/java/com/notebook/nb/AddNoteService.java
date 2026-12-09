@@ -24,13 +24,13 @@ public class AddNoteService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public String addNote(Request command) {
-        String tgUserId = command.getTgUserId();
-        String hash = command.getHash();
-        String message = command.getMessage();
-        String fileBase64 = command.getFileBase64();
-        String fileName = command.getFileName();
-        String mimeType = command.getMimeType();
+    public String addNote(Request request) {
+        String tgUserId = request.getTgUserId();
+        String hash = request.getHash();
+        String message = request.getMessage();
+        String fileBase64 = request.getFileBase64();
+        String fileName = request.getFileName();
+        String mimeType = request.getMimeType();
 
         String[] splitHash = hash.split("#");
 
