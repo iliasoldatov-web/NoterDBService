@@ -13,7 +13,7 @@ public class NoteDto {
 
     List<Note> notes;
 
-    NoteDto(List<Note> notes){
+    NoteDto(List<Note> notes) {
         this.notes = notes;
     }
 

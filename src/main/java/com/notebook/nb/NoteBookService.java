@@ -18,7 +18,7 @@ public class NoteBookService {
     DelNoteService delService;
 
     @Autowired
-    public void setJdbcTemplate(JdbcTemplate jdbcTemplate){
+    public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -30,17 +30,17 @@ public class NoteBookService {
         return getService.getNote(tgUserId, id);
     }
 
-    public Request getParse(String what, String commandType){
+    public Request getParse(String what, String commandType) {
         RequestParser commandParser = new RequestParser(what, commandType);
         Request command = commandParser.parse();
         return command;
     }
 
-    public String addNote(Request command){
+    public String addNote(Request command) {
         return addService.addNote(command);
     }
 
-    public String delNotes(String tgUserId, String id){
+    public String delNotes(String tgUserId, String id) {
         return delService.delNote(tgUserId, id);
     }
 }

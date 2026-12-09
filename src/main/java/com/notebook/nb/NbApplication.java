@@ -20,6 +20,5 @@ public class NbApplication {
         SpringApplication.run(NbApplication.class, args);
     }
 
-
 }
 
