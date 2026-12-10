@@ -16,13 +16,7 @@ import java.util.List;
  */
 @Service
 @Transactional
-public class AddNoteService {
-    private JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
+public class AddNoteService extends CommonNoteService{
 
     public String addNote(Request request) {
         String tgUserId = request.getTgUserId();

@@ -8,7 +8,6 @@ import java.util.List;
 
 @Service
 public class NoteBookService {
-    private JdbcTemplate jdbcTemplate;
     @Autowired
     AddNoteService addService;
     @Autowired
@@ -16,11 +15,6 @@ public class NoteBookService {
 
     @Autowired
     DelNoteService delService;
-
-    @Autowired
-    public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
 
     public List<Note> getNotes(String tgUserId, String what) {
         return getService.getNotes(tgUserId, what);

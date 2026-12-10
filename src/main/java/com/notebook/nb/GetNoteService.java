@@ -18,13 +18,7 @@ import java.util.List;
  */
 @Service
 @Slf4j
-public class GetNoteService {
-    private JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
+public class GetNoteService extends CommonNoteService{
 
     public List<Note> getNotes(String tgUserId, String what) {
         //String tgUserId="12974543234";
