@@ -54,6 +54,20 @@ public class GetNoteService {
                 =(select count(*) from (select unnest(string_to_array(?, '#'))))
                 """, new Object[]{tgUserId, what, what}, rm
         );
+        //Если гашли много тут то предложим уточнить
+        if (ps!=null && ps.size()>=Config.MAX_RESULTS_COUNT){
+            //формируем уточняющие критерии
+            ps = jdbcTemplate.query("""
+                select distinct null id, n.tg_user_id, null msg, ?||'#'||nh_.ht , null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh_, nb_hts nh_
+                where n.tg_user_id = u.id
+                and u.tg_id =?
+                and nnh_.note_id =n.id and nnh_.ht_id =nh_.id
+                and (select count(*) from nb_notes_hts nnh, nb_hts nh  where nnh.note_id =n.id and nnh.ht_id =nh.id and nh.ht in (select unnest(string_to_array(?, '#'))))
+                =(select count(*) from (select unnest(string_to_array(?, '#'))))
+                """, new Object[]{what, tgUserId, what, what}, rm
+                );
+        }
+        
         //если ничего не нашли по точному совпадению то ищем по более слабому по like %
         if (ps.isEmpty()) {
             log.info("try to find by like %%");
