@@ -82,6 +82,19 @@ public class GetNoteService {
             );
 
         }
+        if (ps!=null && ps.size()>=Config.MAX_RESULTS_COUNT){
+            //формируем уточняющие критерии
+            ps = jdbcTemplate.query("""
+                    select distinct  null id, n.tg_user_id, null msg, n.hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh  \s
+                                        where n.tg_user_id = u.id\s
+                                        and u.tg_id =?
+                                        and n.active=true
+                                        and nnh.note_id =n.id and nnh.ht_id =nh.id
+                                        and n.hash like all (select '%'||unnest(string_to_array(?, '#'))||'%')
+                """, new Object[]{what, tgUserId, what}, rm
+            );
+        }
+
         //если и тут ничего не нашли, то ищем по содержимому заметок
         if (ps.isEmpty()) {
             log.info("try to find by msg %%");
