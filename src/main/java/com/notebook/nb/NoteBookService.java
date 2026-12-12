@@ -16,11 +16,11 @@ public class NoteBookService {
     @Autowired
     DelNoteService delService;
 
-    public List<Note> getNotes(String tgUserId, String what) {
+    public NoteDto getNotes(String tgUserId, String what) {
         return getService.getNotes(tgUserId, what);
     }
 
-    public List<Note> getNote(String tgUserId, String id) {
+    public NoteDto getNote(String tgUserId, String id) {
         return getService.getNote(tgUserId, id);
     }
 

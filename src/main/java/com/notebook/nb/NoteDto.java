@@ -1,21 +1,18 @@
 package com.notebook.nb;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.List;
 
+@Getter
+@Setter
 public class NoteDto {
-    public List<Note> getNotes() {
-        return notes;
+    private List<Note> notes;
+    private List<Hash> hashs;
+
+    NoteDto(List<Note >notes, List<Hash> hashs){
+        this.notes=notes;
+        this.hashs=hashs;
     }
-
-    public void setNotes(List<Note> notes) {
-        this.notes = notes;
-    }
-
-    List<Note> notes;
-
-    NoteDto(List<Note> notes) {
-        this.notes = notes;
-    }
-
-
 }

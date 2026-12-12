@@ -27,20 +27,14 @@ public class NoteBook {
     public NoteDto getNote(@RequestParam String tgUserId, @RequestParam String id) {
         System.out.println("user_id=<" + tgUserId + "> id=<" + id + ">");
         log.info("call for notes");
-        List<Note> nl = noteBookService.getNote(tgUserId, id);
-        NoteDto ndto = new NoteDto(nl);
-        return ndto;
-
+        return(noteBookService.getNote(tgUserId, id));
     }
 
     @RequestMapping(value = "/notes", method = RequestMethod.GET)
     public NoteDto getNotes(@RequestParam String tgUserId, @RequestParam String what) {
         System.out.println("user_id=<" + tgUserId + "> what=<" + what + ">");
         log.info("call for notes");
-        List<Note> nl = noteBookService.getNotes(tgUserId, what);
-        NoteDto ndto = new NoteDto(nl);
-        return ndto;
-
+        return (noteBookService.getNotes(tgUserId, what));
     }
 
     @RequestMapping(value = "/parse", method = RequestMethod.GET)
