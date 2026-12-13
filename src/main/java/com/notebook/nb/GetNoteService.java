@@ -62,6 +62,7 @@ public class GetNoteService extends CommonNoteService{
             NoteDto ndto = new NoteDto(psNote, null);
             return ndto;
         }
+
         //Если нашли много тут то предложим уточнить
         if (psNote!=null && psNote.size()>=Config.MAX_RESULTS_COUNT){
             //формируем уточняющие критерии
@@ -81,6 +82,7 @@ public class GetNoteService extends CommonNoteService{
             }
 
         }
+
 
         //если ничего не нашли по точному совпадению то ищем по более слабому по like %
         if ((psNote==null || psNote.isEmpty())) {
