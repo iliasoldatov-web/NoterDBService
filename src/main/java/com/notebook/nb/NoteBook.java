@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequestMapping("/api/v1")
 public class NoteBook {
     private static final Logger log = LoggerFactory.getLogger(NoteBook.class);
 
