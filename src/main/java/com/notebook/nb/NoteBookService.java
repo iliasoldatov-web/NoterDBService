@@ -20,6 +20,10 @@ public class NoteBookService {
         return getService.getNotes(tgUserId, what);
     }
 
+    public NoteDto getLastNotes(String tgUserId, String cnt) {
+        return getService.getLastNotes(tgUserId, cnt);
+    }
+
     public NoteDto getNote(String tgUserId, String id) {
         return getService.getNote(tgUserId, id);
     }

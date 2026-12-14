@@ -24,16 +24,17 @@ public class NoteBook {
     }
 
     @RequestMapping(value = "/notes", method = RequestMethod.GET)
-    public NoteDto getNotes(@RequestParam String tgUserId, @RequestParam(required = false) String what, @RequestParam(required=false) String id) {
+    public NoteDto getNotes(@RequestParam String tgUserId, @RequestParam(required = false) String what, @RequestParam(required=false) String id, @RequestParam(required=false) String cnt) {
         if(id!=null){
-            System.out.println("user_id=<" + tgUserId + "> id=<" + id + ">");
-            log.info("call for notes");
+            log.info("call for notes by id {}" +id);
             return(noteBookService.getNote(tgUserId, id));
 
-        }else{
-            System.out.println("user_id=<" + tgUserId + "> what=<" + what + ">");
-            log.info("call for notes");
+        }else if(what!=null && what.length()>0 && !what.equals("null")){
+            log.info("call for notes by hash {}" + what);
             return (noteBookService.getNotes(tgUserId, what));
+        } else {
+            log.info("call for notes by cnt {}"+cnt);
+            return (noteBookService.getLastNotes(tgUserId, cnt));
         }
     }
 

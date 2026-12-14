@@ -84,6 +84,20 @@ public class RequestParser {
                 System.out.println("what = " + what);
                 commandRequest.setType("GET");
                 commandRequest.setHash(what);
+                commandRequest.setCnt(null);
+                break;
+            case "LAST":
+                try {
+                    int cnt = Integer.valueOf(request.substring(5));
+                    System.out.println("cnt = " + cnt);
+                    commandRequest.setType("LAST");
+                    commandRequest.setCnt(String.valueOf(cnt));
+                    commandRequest.setHash(null);
+                }catch(NumberFormatException nfe){
+                    commandRequest.setType("ERROR");
+                    commandRequest.setMessage("Ошибка при распознавании команды LAST. Должно быть указано количество заметок. Например LAST#10");
+                    return commandRequest;
+                }
                 break;
             default:
                 what = request.substring(0).toUpperCase();

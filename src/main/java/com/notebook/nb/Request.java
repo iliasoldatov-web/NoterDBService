@@ -13,4 +13,5 @@ public class Request {
     String mimeType;
     String message;
     String fileBase64;
+    String cnt;
 }

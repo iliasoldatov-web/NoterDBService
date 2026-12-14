@@ -61,7 +61,7 @@ public class GetNoteService extends CommonNoteService{
                 =(select count(*) from (select unnest(string_to_array(?, '#'))))
                 """, new Object[]{tgUserId, what, what}, rmNote
         );
-        if(psNote!=null && psNote.size()>0 && psNote.size()<Config.MAX_RESULTS_COUNT){
+        if(psNote!=null && psNote.size()>0){
             List<Note> notes = ndto.getNotes();
             notes.addAll(psNote);
         }
@@ -156,6 +156,42 @@ public class GetNoteService extends CommonNoteService{
         return ndto;
     }
 
+    public NoteDto getLastNotes(String tgUserId, String cnt) {
+        List<Note> psNote= new ArrayList<Note>();
+        NoteDto ndto = new NoteDto(psNote, null);
+
+        RowMapper<Note> rmNote = new RowMapper<>() {
+            @Override
+            public Note mapRow(@NonNull ResultSet resultSet, int rowNum) throws SQLException {
+                return new Note(resultSet.getInt("id")
+                        , resultSet.getInt("tg_user_id")
+                        , resultSet.getString("msg")
+                        , resultSet.getString("hash")
+                        , resultSet.getBytes("doc")
+                        , resultSet.getString("file_name")
+                        , resultSet.getString("mime_type")
+                );
+
+            }
+        };
+
+        log.info("user_id={} cnt={}", tgUserId, cnt);
+        psNote = jdbcTemplate.query("""
+                select n.id, n.tg_user_id, n.msg, n.hash, null doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u    
+                where n.tg_user_id = u.id 
+                and u.tg_id =?
+                and n.active=true  
+                order by date_created desc
+                limit ?
+                """, new Object[]{tgUserId, Integer.valueOf(cnt)}, rmNote
+        );
+        if(psNote!=null && psNote.size()>0){
+            List<Note> notes = ndto.getNotes();
+            notes.addAll(psNote);
+        }
+        return ndto;
+
+    }
     public NoteDto getNote(String tgUserId, String id) {
         //String tgUserId="12974543234";
         List<Note> ps;
