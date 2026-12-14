@@ -15,4 +15,7 @@ public class NoteDto {
         this.notes=notes;
         this.hashs=hashs;
     }
+    NoteDto(){
+
+    }
 }

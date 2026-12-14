@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -22,8 +23,10 @@ public class GetNoteService extends CommonNoteService{
 
     public NoteDto getNotes(String tgUserId, String what) {
         //String tgUserId="12974543234";
-        List<Note> psNote=null;
-        List<Hash> psHash=null;
+        List<Note> psNote= new ArrayList<Note>();
+        List<Hash> psHash= new ArrayList<Hash>();
+        NoteDto ndto = new NoteDto(psNote, psHash);
+
         RowMapper<Note> rmNote = new RowMapper<>() {
             @Override
             public Note mapRow(@NonNull ResultSet resultSet, int rowNum) throws SQLException {
@@ -50,7 +53,7 @@ public class GetNoteService extends CommonNoteService{
         log.info("user_id={} what={}", tgUserId, what);
         //ищем по хешам
         psNote = jdbcTemplate.query("""
-                select distinct n.id, n.tg_user_id, n.msg, n.hash, n.doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u    
+                select distinct n.id, n.tg_user_id, n.msg, n.hash, null doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u    
                 where n.tg_user_id = u.id 
                 and u.tg_id =?
                 and n.active=true  
@@ -59,14 +62,12 @@ public class GetNoteService extends CommonNoteService{
                 """, new Object[]{tgUserId, what, what}, rmNote
         );
         if(psNote!=null && psNote.size()>0 && psNote.size()<Config.MAX_RESULTS_COUNT){
-            NoteDto ndto = new NoteDto(psNote, null);
-            return ndto;
+            List<Note> notes = ndto.getNotes();
+            notes.addAll(psNote);
         }
 
-        //Если нашли много тут то предложим уточнить
-        if (psNote!=null && psNote.size()>=Config.MAX_RESULTS_COUNT){
-            //формируем уточняющие критерии
-            psHash = jdbcTemplate.query("""
+        //формируем уточняющие критерии
+        psHash = jdbcTemplate.query("""
                 select distinct null id, n.tg_user_id, null msg, ?||'#'||nh_.ht hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh_, nb_hts nh_
                 where n.tg_user_id = u.id
                 and u.tg_id =?
@@ -76,36 +77,30 @@ public class GetNoteService extends CommonNoteService{
                 =(select count(*) from (select unnest(string_to_array(?, '#'))))
                 """, new Object[]{what.toUpperCase(), tgUserId, what.toUpperCase(), what.toUpperCase()}, rmHash
                 );
-            if(psHash!=null && psHash.size()>0){
-                NoteDto ndto = new NoteDto(null, psHash);
-                return ndto;
-            }
-
+        if(psHash!=null && psHash.size()>0){
+            List<Hash> hashs = ndto.getHashs();
+            hashs.addAll(psHash);
         }
 
 
-        //если ничего не нашли по точному совпадению то ищем по более слабому по like %
-        if ((psNote==null || psNote.isEmpty())) {
-            log.info("try to find by like %%");
-            psNote = jdbcTemplate.query("""
-                    select distinct n.id, n.tg_user_id, n.msg, n.hash, n.doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
+
+        log.info("try to find by like %%");
+        psNote = jdbcTemplate.query("""
+                    select distinct n.id, n.tg_user_id, n.msg, n.hash, null doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
                     where n.tg_user_id = u.id 
                     and u.tg_id =?
                     and n.active=true
                     and nnh.note_id =n.id and nnh.ht_id =nh.id
                     and n.hash like all (select '%'||unnest(string_to_array(?, '#'))||'%')
                     """, new Object[]{tgUserId, what.toUpperCase()}, rmNote
-            );
+        );
 
+        if(psNote!=null && psNote.size()>0){
+            List<Note> notes = ndto.getNotes();
+            notes.addAll(psNote);
         }
-        if(psNote!=null && psNote.size()>0 && psNote.size()<Config.MAX_RESULTS_COUNT){
-            NoteDto ndto = new NoteDto(psNote, null);
-            return ndto;
-        }
-        //если по like нашли много заметок
-        if (psNote!=null && psNote.size()>=Config.MAX_RESULTS_COUNT){
-            //формируем уточняющие критерии
-            psHash = jdbcTemplate.query("""
+
+        psHash = jdbcTemplate.query("""
                     select distinct  null id, n.tg_user_id, null msg, n.hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh  \s
                                         where n.tg_user_id = u.id\s
                                         and u.tg_id =?
@@ -114,37 +109,28 @@ public class GetNoteService extends CommonNoteService{
                                         and n.hash like all (select '%'||unnest(string_to_array(?, '#'))||'%')
                 """, new Object[]{tgUserId, what.toUpperCase()}, rmHash
             );
-            if(psHash!=null && psHash.size()>0){
-                NoteDto ndto = new NoteDto(null, psHash);
-                return ndto;
-            }
-
+        if(psHash!=null && psHash.size()>0){
+            List<Hash> hashs = ndto.getHashs();
+            hashs.addAll(psHash);
         }
 
-        //если и тут ничего не нашли, то ищем по содержимому заметок
-        if ((psNote==null || psNote.isEmpty())) {
-            log.info("try to find by msg %%");
-            psNote = jdbcTemplate.query("""
-                    select distinct n.id, n.tg_user_id, n.msg, n.hash, n.doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
+        log.info("try to find by msg %%");
+        psNote = jdbcTemplate.query("""
+                    select distinct n.id, n.tg_user_id, n.msg, n.hash, null doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh   
                     where n.tg_user_id = u.id 
                     and u.tg_id =?
                     and n.active=true
                     and nnh.note_id =n.id and nnh.ht_id =nh.id
                     and upper(n.msg) like all (select '%'||unnest(string_to_array(?, '#'))||'%')
                     """, new Object[]{tgUserId, what.toUpperCase()}, rmNote
-            );
-
-        }
-
+        );
         if(psNote!=null && psNote.size()>0 && psNote.size()<Config.MAX_RESULTS_COUNT){
-            NoteDto ndto = new NoteDto(psNote, null);
-            return ndto;
+            List<Note> notes = ndto.getNotes();
+            notes.addAll(psNote);
         }
 
-        //если нашли много по содержимому заметок то формируем уточняющие критерии по хеш тегам
-        if (psNote!=null && psNote.size()>=Config.MAX_RESULTS_COUNT){
-            log.info("try to find by msg %%");
-            psHash = jdbcTemplate.query("""
+        log.info("try to find by msg %%");
+        psHash = jdbcTemplate.query("""
                     select distinct null id, n.tg_user_id, null msg, n.hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh  \s
                     where n.tg_user_id = u.id\s
                     and u.tg_id =?
@@ -152,10 +138,13 @@ public class GetNoteService extends CommonNoteService{
                     and nnh.note_id =n.id and nnh.ht_id =nh.id
                     and upper(n.msg) like all (select '%'||unnest(string_to_array(?, '#'))||'%')
                     """, new Object[]{tgUserId, what.toUpperCase()}, rmHash
-            );
+        );
 
+        if(psHash!=null && psHash.size()>0){
+            List<Hash> hashs = ndto.getHashs();
+            hashs.addAll(psHash);
         }
-        NoteDto ndto = new NoteDto(null, psHash);
+
         return ndto;
     }
 
