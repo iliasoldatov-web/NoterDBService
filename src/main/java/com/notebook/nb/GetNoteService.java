@@ -124,7 +124,7 @@ public class GetNoteService extends CommonNoteService{
                     and upper(n.msg) like all (select '%'||unnest(string_to_array(?, '#'))||'%')
                     """, new Object[]{tgUserId, what.toUpperCase()}, rmNote
         );
-        if(psNote!=null && psNote.size()>0 && psNote.size()<Config.MAX_RESULTS_COUNT){
+        if(psNote!=null && psNote.size()>0){
             List<Note> notes = ndto.getNotes();
             notes.addAll(psNote);
         }
