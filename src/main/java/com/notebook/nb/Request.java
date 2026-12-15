@@ -14,4 +14,9 @@ public class Request {
     String message;
     String fileBase64;
     String cnt;
+
+    @Override
+    public String toString(){
+        return "type=<"+type +"> hash =<"+hash+">" +" message =<"+message+">";
+    }
 }

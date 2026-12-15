@@ -11,7 +11,7 @@ public class RequestParser {
 
     public Request parse() {
         Request commandRequest = new Request();
-        request = request.replaceAll("%23", "#");
+        request = request.replaceAll("%23", "#").replace("%2B","+");
         if (requestType != null && requestType.length() > 0) {
             //если команда уже известна заранее,
             // в случае когда ее нет это GET если тектовый запрос,
@@ -19,22 +19,45 @@ public class RequestParser {
             commandRequest.setType(requestType);
         } else {
             //определяем команду
-            String[] str = request.split("#");
-            String method = str[0];
+            //варианты
+            // +HASH#HASH...#текст заметки - добавление заметки
+            // +#HASH#HASH...#текст заметки -добавление заметки
+            // -HASH#HASH... -удаление заметки
+            // -#HASH#HASH... -удаление заметки
+            // GET#HASH... - поиск заметки
+            // ADD#HASH#HASH...#текст заметки -добавление заметки
+            String method=null;
+            String[] str=null;
+            if(request.substring(0,1).equals("+")){
+                request=request.substring(1);
+                if(request.substring(0,1).equals("#")){
+                    request=request.substring(1);
+                }
+                method="+";
+                str = request.split("#");
+            }else if(request.substring(0,1).equals("-")) {
+                request = request.substring(1);
+                if (request.substring(0, 1).equals("#")) {
+                    request = request.substring(1);
+                }
+                method = "-";
+                str = request.split("#");
+            }else{
+                str = request.split("#");
+                method = str[0];
+
+            }
+
             commandRequest.setType(method);
             System.out.println("method " + method);
         }
         String what;
 
         switch (commandRequest.getType().toUpperCase()) {
-            case "ADD":
-            case "PUT":
+            case "+":
                 String whatWithMessage = null;
-                if (requestType != null && requestType.length() > 0) {
-                    whatWithMessage = request.substring(0);
-                } else {
-                    whatWithMessage = request.substring(4);
-                }
+                whatWithMessage = request.substring(0);
+
                 System.out.println("whatWithMessage = " + whatWithMessage);
                 int lastHash = whatWithMessage.lastIndexOf("#");
                 if (lastHash == -1) {
@@ -57,6 +80,36 @@ public class RequestParser {
                 commandRequest.setMessage(message);
 
                 break;
+            case "ADD":
+            case "PUT":
+                whatWithMessage = null;
+                if (requestType != null && requestType.length() > 0) {
+                    whatWithMessage = request.substring(0);
+                } else {
+                    whatWithMessage = request.substring(4);
+                }
+                System.out.println("whatWithMessage = " + whatWithMessage);
+                lastHash = whatWithMessage.lastIndexOf("#");
+                if (lastHash == -1) {
+                    commandRequest.setType("ERROR");
+                    commandRequest.setMessage("Ошибка при распознавании команды добавления заметки. Формат должен быть такой ADD#HASH1#HASH2#...#HASHN#текст заметки");
+                    return commandRequest;
+                }
+
+                hash = whatWithMessage.substring(0, lastHash).toUpperCase();
+                System.out.println("hash = " + hash);
+                message = whatWithMessage.substring(lastHash + 1);
+                if (message == null || message.length() == 0) {
+                    commandRequest.setType("ERROR");
+                    commandRequest.setMessage("Ошибка при распознавании команды добавления заметки. Текст заметки не должен быть пустой.");
+                    return commandRequest;
+                }
+                System.out.println("message = " + message);
+                commandRequest.setType("ADD");
+                commandRequest.setHash(hash);
+                commandRequest.setMessage(message);
+
+                break;
             case "HELP":
                 commandRequest.setType("HELP");
                 break;
@@ -64,6 +117,15 @@ public class RequestParser {
                 String hashToFind = request.replace("HASHS#", "");
                 System.out.println("hash=" + hashToFind);
                 commandRequest.setType("HASHS");
+                break;
+            case "-":
+                what = request.substring(0).toUpperCase();
+                if (what.lastIndexOf("#") == what.length() - 1) {
+                    what = what.substring(0, what.length() - 1);
+                }
+                System.out.println("what delete = " + what);
+                commandRequest.setType("DEL");
+                commandRequest.setHash(what);
                 break;
             case "DEL":
                 what = request.substring(4).toUpperCase();
@@ -112,5 +174,18 @@ public class RequestParser {
 
 
         return commandRequest;
+    }
+
+    public static void main (String [] args){
+        //test
+        //RequestParser parser = new RequestParser("GET#DOC", null);
+        //RequestParser parser = new RequestParser("ADD#DOC#текст", null);
+        //RequestParser parser = new RequestParser("+DOC#текст", null);
+        //RequestParser parser = new RequestParser("-DOC#PASSP", null);
+        //RequestParser parser = new RequestParser("+#DOC#текст", null);
+        RequestParser parser = new RequestParser("-#DOC#PASSP", null);
+
+        Request request = parser.parse();
+        System.out.println(request);
     }
 }
