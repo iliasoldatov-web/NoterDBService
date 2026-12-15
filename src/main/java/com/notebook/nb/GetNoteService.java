@@ -50,39 +50,6 @@ public class GetNoteService extends CommonNoteService{
             }
         };
         what = what.replace("%23", "#");
-        log.info("user_id={} what={}", tgUserId, what);
-        //ищем по хешам
-        psNote = jdbcTemplate.query("""
-                select distinct n.id, n.tg_user_id, n.msg, n.hash, null doc, n.file_name, n.mime_type from nb_notes n, nb_tg_users u    
-                where n.tg_user_id = u.id 
-                and u.tg_id =?
-                and n.active=true  
-                and (select count(*) from nb_notes_hts nnh, nb_hts nh  where nnh.note_id =n.id and nnh.ht_id =nh.id and nh.ht in (select unnest(string_to_array(?, '#'))))
-                =(select count(*) from (select unnest(string_to_array(?, '#'))))
-                """, new Object[]{tgUserId, what, what}, rmNote
-        );
-        if(psNote!=null && psNote.size()>0){
-            List<Note> notes = ndto.getNotes();
-            notes.addAll(psNote);
-        }
-
-        //формируем уточняющие критерии
-        psHash = jdbcTemplate.query("""
-                select distinct null id, n.tg_user_id, null msg, ?||'#'||nh_.ht hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh_, nb_hts nh_
-                where n.tg_user_id = u.id
-                and u.tg_id =?
-                and active=true
-                and nnh_.note_id =n.id and nnh_.ht_id =nh_.id
-                and (select count(*) from nb_notes_hts nnh, nb_hts nh  where nnh.note_id =n.id and nnh.ht_id =nh.id and nh.ht in (select unnest(string_to_array(?, '#'))))
-                =(select count(*) from (select unnest(string_to_array(?, '#'))))
-                """, new Object[]{what.toUpperCase(), tgUserId, what.toUpperCase(), what.toUpperCase()}, rmHash
-                );
-        if(psHash!=null && psHash.size()>0){
-            List<Hash> hashs = ndto.getHashs();
-            hashs.addAll(psHash);
-        }
-
-
 
         log.info("try to find by like %%");
         psNote = jdbcTemplate.query("""
