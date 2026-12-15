@@ -73,8 +73,9 @@ public class GetNoteService extends CommonNoteService{
                                         and u.tg_id =?
                                         and n.active=true
                                         and nnh.note_id =n.id and nnh.ht_id =nh.id
+                                        and nh.ht not in (select unnest(string_to_array(?, '#')))
                                         and n.hash like all (select '%'||unnest(string_to_array(?, '#'))||'%')
-                """, new Object[]{tgUserId, what.toUpperCase()}, rmHash
+                """, new Object[]{tgUserId, what.toUpperCase(), what.toUpperCase()}, rmHash
             );
         if(psHash!=null && psHash.size()>0){
             List<Hash> hashs = ndto.getHashs();
@@ -88,9 +89,8 @@ public class GetNoteService extends CommonNoteService{
                     and u.tg_id =?
                     and n.active=true
                     and nnh.note_id =n.id and nnh.ht_id =nh.id
-                    and nh.ht not in (select unnest(string_to_array(?, '#')))
                     and upper(n.msg) like all (select '%'||unnest(string_to_array(?, '#'))||'%')
-                    """, new Object[]{tgUserId, what.toUpperCase(), what.toUpperCase()}, rmNote
+                    """, new Object[]{tgUserId, what.toUpperCase()}, rmNote
         );
         if(psNote!=null && psNote.size()>0){
             List<Note> notes = ndto.getNotes();
