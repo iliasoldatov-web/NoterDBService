@@ -68,7 +68,7 @@ public class GetNoteService extends CommonNoteService{
         }
 
         psHash = jdbcTemplate.query("""
-                    select distinct  null id, n.tg_user_id, null msg, n.hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh  \s
+                    select distinct  null id, n.tg_user_id, null msg, nh.ht hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh  \s
                                         where n.tg_user_id = u.id\s
                                         and u.tg_id =?
                                         and n.active=true
@@ -88,28 +88,13 @@ public class GetNoteService extends CommonNoteService{
                     and u.tg_id =?
                     and n.active=true
                     and nnh.note_id =n.id and nnh.ht_id =nh.id
+                    and nh.ht not in (select unnest(string_to_array(?, '#')))
                     and upper(n.msg) like all (select '%'||unnest(string_to_array(?, '#'))||'%')
-                    """, new Object[]{tgUserId, what.toUpperCase()}, rmNote
+                    """, new Object[]{tgUserId, what.toUpperCase(), what.toUpperCase()}, rmNote
         );
         if(psNote!=null && psNote.size()>0){
             List<Note> notes = ndto.getNotes();
             notes.addAll(psNote);
-        }
-
-        log.info("try to find by msg %%");
-        psHash = jdbcTemplate.query("""
-                    select distinct null id, n.tg_user_id, null msg, n.hash, null doc, null file_name, null mime_type from nb_notes n, nb_tg_users u, nb_notes_hts nnh, nb_hts nh  \s
-                    where n.tg_user_id = u.id\s
-                    and u.tg_id =?
-                    and n.active=true
-                    and nnh.note_id =n.id and nnh.ht_id =nh.id
-                    and upper(n.msg) like all (select '%'||unnest(string_to_array(?, '#'))||'%')
-                    """, new Object[]{tgUserId, what.toUpperCase()}, rmHash
-        );
-
-        if(psHash!=null && psHash.size()>0){
-            List<Hash> hashs = ndto.getHashs();
-            hashs.addAll(psHash);
         }
 
         //если в итоге заметка одна т нужно считать документ, если он есть
