@@ -11,7 +11,9 @@ import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Сервис для поиска заметок
@@ -96,6 +98,12 @@ public class GetNoteService extends CommonNoteService{
             List<Note> notes = ndto.getNotes();
             notes.addAll(psNote);
         }
+        //убираем дубли
+        Set<Note> snote = new HashSet<Note>();
+        List<Note> listNotes = ndto.getNotes();
+        snote.addAll(listNotes);
+        listNotes.clear();
+        listNotes.addAll(snote);
 
         //если в итоге заметка одна т нужно считать документ, если он есть
         if(ndto.getNotes().size()==1){
