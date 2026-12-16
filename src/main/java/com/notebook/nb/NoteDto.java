@@ -1,6 +1,5 @@
 package com.notebook.nb;
 
-import entities.Note;
 import lombok.Getter;
 import lombok.Setter;
 
