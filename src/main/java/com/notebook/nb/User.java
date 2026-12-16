@@ -1,0 +1,38 @@
+package com.notebook.nb;
+
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.Formula;
+
+@Entity
+@Table(name = "nb_tg_users")
+@Getter
+@Setter
+public class User {
+    @Column(name = "id")
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Formula("select nextval('nb_seq') id;")
+    int id;
+
+    @Column(name = "tg_id")
+    String tgId;
+
+    @Column(name = "tg_name")
+    String tgName;
+
+    public User(){
+
+    }
+    public User(String tgId, String tgName){
+        this.tgId= tgId;
+        this.tgName=tgName;
+    }
+
+    @Override
+    public String toString(){
+        return "id=" +id +" tgId = "+tgId +" tgName="+tgName;
+    }
+}

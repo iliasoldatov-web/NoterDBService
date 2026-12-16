@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Добавление заметки
@@ -17,8 +18,17 @@ import java.util.List;
 @Service
 @Transactional
 public class AddNoteService extends CommonNoteService{
+    @Autowired
+    UserService userService;
+    @Autowired
+    NoteService noteService;
+    @Autowired
+    HashService hashService;
+    @Autowired
+    NoteHashService noteHashService;
 
-    public String addNote(Request request) {
+
+    public String addNote_(Request request) {
         String tgUserId = request.getTgUserId();
         String hash = request.getHash();
         String message = request.getMessage();
@@ -79,5 +89,61 @@ public class AddNoteService extends CommonNoteService{
 
         return "OK";
     }
+
+    public String addNote(Request request) {
+        String tgUserId = request.getTgUserId();
+        String hash = request.getHash();
+        String message = request.getMessage();
+        String fileBase64 = request.getFileBase64();
+        String fileName = request.getFileName();
+        String mimeType = request.getMimeType();
+
+        String[] splitHash = hash.split("#");
+
+        List<Integer> resultIdNote = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
+        Integer idNote = resultIdNote.get(0);
+        System.out.println("idNote=" + idNote);
+
+        Optional<User> ouser = userService.getUserByTgId(tgUserId);
+        User user = ouser.get();
+        int userId = user.getId();
+        System.out.println("userId=" + user.getId());
+
+        //если есть файл то его нужно записать в поле
+        byte[] fileBytes = null;
+        if (fileBase64 != null && fileBase64.length() > 0) {
+            // Убираем префикс data:..., если он присутствует
+            if (fileBase64.contains(",")) {
+                fileBase64 = fileBase64.split(",")[1];
+            }
+            fileBytes = Base64.getDecoder().decode(fileBase64);
+        }
+
+        Note note = noteService.createNote(idNote, userId, message, hash, fileBytes, fileName, mimeType);
+        System.out.println("inserted nb_notes");
+
+        //добавляем хеши
+        for (String hashToAdd : splitHash) {
+            //пробуем найти такой хеш среди существующих и если не находим то добавляем его
+            Optional<Hash> addHash = hashService.getHashByUserIdAndHash(userId, hashToAdd);
+            Hash newHash = null;
+            if(addHash.isEmpty()){
+                List<Integer> idHash_ = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
+                Integer idHash = idHash_.get(0);
+
+                newHash  = hashService.createHash(idHash, userId, hashToAdd,null);
+            }else{
+                newHash = addHash.get();
+            }
+            List<Integer> idNoteHash_ = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
+            Integer idNoteHash = idNoteHash_.get(0);
+
+            noteHashService.createNoteHash(idNoteHash, note.getId(), newHash.getId());
+
+        }
+
+        return "OK";
+    }
+
 
 }
