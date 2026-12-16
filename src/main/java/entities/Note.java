@@ -1,4 +1,4 @@
-package com.notebook.nb;
+package entities;
 
 import jakarta.persistence.*;
 import jakarta.persistence.Id;
@@ -14,10 +14,10 @@ import org.hibernate.annotations.SQLRestriction;
 @SQLDelete(sql = "UPDATE nb_notes SET active = false WHERE id = ?")
 @SQLRestriction("active = true")
 public class Note {
-    Note(){
+    public Note(){
 
     }
-    Note(int id, int tgUserId, String msg, String hash, byte[] docBytes, String fileName, String mimeType) {
+    public Note(int id, int tgUserId, String msg, String hash, byte[] docBytes, String fileName, String mimeType) {
         this.id = id;
         this.tgUserId = tgUserId;
         this.msg = msg;

@@ -1,5 +1,6 @@
 package com.notebook.nb;
 
+import entities.Note;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 

@@ -1,6 +1,7 @@
 package com.notebook.nb;
 
 
+import entities.Note;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
