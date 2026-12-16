@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -13,6 +14,8 @@ public class NoteBook {
     private static final Logger log = LoggerFactory.getLogger(NoteBook.class);
 
     NoteBookService noteBookService;
+    @Autowired
+    UserService userService;
 
     @Autowired
     NoteBook(NoteBookService noteBookService) {
@@ -36,6 +39,19 @@ public class NoteBook {
             log.info("call for notes by cnt {}"+cnt);
             return (noteBookService.getLastNotes(tgUserId, cnt));
         }
+    }
+
+    @RequestMapping(value = "/users", method = RequestMethod.GET)
+    public User getUser(@RequestParam String tgUserId) {
+        log.info("call for users {}" + tgUserId);
+        Optional<User> ouser = userService.getUserByTgId(tgUserId);
+        User user = null;
+        if(!ouser.isEmpty()){
+            ouser.get();
+        }else{
+            user = userService.createUser(tgUserId,"new");
+        }
+        return (user);
     }
 
     @RequestMapping(value = "/hashs", method = RequestMethod.GET)
