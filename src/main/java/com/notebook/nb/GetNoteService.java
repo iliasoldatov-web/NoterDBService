@@ -99,18 +99,19 @@ public class GetNoteService extends CommonNoteService{
             notes.addAll(psNote);
         }
         //убираем дубли
-        Set<Note> snote = new HashSet<Note>();
         List<Note> listNotes = ndto.getNotes();
-        snote.addAll(listNotes);
-        listNotes.clear();
-        listNotes.addAll(snote);
+        ndto.setNotes(listNotes.stream().distinct().toList());
 
         //если в итоге заметка одна т нужно считать документ, если он есть
         if(ndto.getNotes().size()==1){
             List<Note> notes = ndto.getNotes();
             Note oneNote = notes.get(0);
+            //получаем все данные вместе с файлом
             NoteDto oneNdto = this.getNote(tgUserId, String.valueOf(oneNote.getId()));
-            notes.set(0,oneNdto.getNotes().get(0));
+            Note n = oneNdto.getNotes().get(0);
+            notes = new ArrayList<Note>();
+            notes.add(n);
+            ndto.setNotes(notes);
         }
 
         return ndto;
