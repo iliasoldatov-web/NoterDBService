@@ -114,9 +114,17 @@ public class RequestParser {
                 commandRequest.setType("HELP");
                 break;
             case "HASHS":
-                String hashToFind = request.replace("HASHS#", "");
+                String hashToFind = request.replace("HASHS", "");
                 System.out.println("hash=" + hashToFind);
                 commandRequest.setType("HASHS");
+                what = hashToFind.toUpperCase();
+                if(what.contains("#")){
+                    int indx = what.lastIndexOf("#");
+                    what = what.substring(indx+1);
+                }else{
+                    what="";
+                }
+                commandRequest.setHash(what);
                 break;
             case "-":
                 what = request.substring(0).toUpperCase();
@@ -183,7 +191,9 @@ public class RequestParser {
         //RequestParser parser = new RequestParser("+DOC#текст", null);
         //RequestParser parser = new RequestParser("-DOC#PASSP", null);
         //RequestParser parser = new RequestParser("+#DOC#текст", null);
-        RequestParser parser = new RequestParser("-#DOC#PASSP", null);
+        //RequestParser parser = new RequestParser("-#DOC#PASSP", null);
+        RequestParser parser = new RequestParser("HASHS", null);
+        //RequestParser parser = new RequestParser("HASHS#TEST", null);
 
         Request request = parser.parse();
         System.out.println(request);

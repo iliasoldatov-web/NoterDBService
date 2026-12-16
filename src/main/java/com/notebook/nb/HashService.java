@@ -29,6 +29,10 @@ public class HashService {
         return hashRepository.findByUserIdAndHash(userId, hash);
     }
 
+    @Transactional(readOnly = true)
+    public List<Hash> getHashByUserId(Integer userId) {
+        return hashRepository.findByUserId(userId);
+    }
 
     @Transactional(readOnly = true)
     public List<Hash> getAllHashs() {

@@ -38,6 +38,11 @@ public class NoteBook {
         }
     }
 
+    @RequestMapping(value = "/hashs", method = RequestMethod.GET)
+    public NoteDto getHashs(@RequestParam String tgUserId, @RequestParam(required = false) String what) {
+        log.info("call for hashs {}" + what);
+        return (noteBookService.getHashs(tgUserId, what));
+    }
     @RequestMapping(value = "/parse", method = RequestMethod.GET)
     public Request getParse(@RequestParam String what, @RequestParam String requestType) {
         System.out.println("what=<" + what + ">");

@@ -14,6 +14,9 @@ public class NoteBookService {
     GetNoteService getService;
 
     @Autowired
+    GetHashService getHashService;
+
+    @Autowired
     DelNoteService delService;
 
     public NoteDto getNotes(String tgUserId, String what) {
@@ -26,6 +29,10 @@ public class NoteBookService {
 
     public NoteDto getNote(String tgUserId, String id) {
         return getService.getNote(tgUserId, id);
+    }
+
+    public NoteDto getHashs(String tgUserId, String what) {
+        return getHashService.getHashs(tgUserId, what);
     }
 
     public Request getParse(String what, String requestType) {
