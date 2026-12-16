@@ -15,8 +15,8 @@ public class HashService {
     }
 
     @Transactional
-    public Hash createHash(int id, int userId, String ht, String alias) {
-        return hashRepository.save(new Hash(id,userId, ht, alias));
+    public Hash createHash(int userId, String ht, String alias) {
+        return hashRepository.save(new Hash(userId, ht, alias));
     }
 
     @Transactional(readOnly = true)

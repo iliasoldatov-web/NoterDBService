@@ -18,8 +18,8 @@ public class UserService {
         }
 
         @Transactional
-        public User createUser(int id, String tgId, String tgName) {
-            return userRepository.save(new User(id, tgId, tgName));
+        public User createUser(String tgId, String tgName) {
+            return userRepository.save(new User(tgId, tgName));
         }
 
         @Transactional(readOnly = true)

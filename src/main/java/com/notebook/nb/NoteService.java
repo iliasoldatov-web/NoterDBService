@@ -16,8 +16,8 @@ public class NoteService {
     }
 
     @Transactional
-    public Note createNote(int id, int tgUserId, String msg, String hash, byte[] docBytes, String fileName, String mimeType) {
-        return noteRepository.save(new Note(id, tgUserId, msg, hash, docBytes, fileName, mimeType));
+    public Note createNote(int tgUserId, String msg, String hash, byte[] docBytes, String fileName, String mimeType) {
+        return noteRepository.save(new Note(tgUserId, msg, hash, docBytes, fileName, mimeType));
     }
 
     @Transactional(readOnly = true)

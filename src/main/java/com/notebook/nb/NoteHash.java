@@ -13,8 +13,8 @@ import org.hibernate.annotations.Formula;
 public class NoteHash {
     @Column(name = "id")
     @Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
-    //@Formula("select nextval('nb_seq') id;")
+    @SequenceGenerator(name = "nb_seq", sequenceName = "nb_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "nb_seq")
     private int id;
 
     @Column(name = "note_id")
@@ -28,6 +28,10 @@ public class NoteHash {
     }
     public NoteHash(int id, int noteId, int htId){
         this.id=id;
+        this.noteId=noteId;
+        this.htId=htId;
+    }
+    public NoteHash(int noteId, int htId){
         this.noteId=noteId;
         this.htId=htId;
     }

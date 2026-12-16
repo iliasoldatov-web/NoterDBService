@@ -100,16 +100,11 @@ public class AddNoteService extends CommonNoteService{
 
         String[] splitHash = hash.split("#");
 
-        List<Integer> resultIdNote = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
-        Integer idNote = resultIdNote.get(0);
-        System.out.println("idNote=" + idNote);
-
         Optional<User> ouser = userService.getUserByTgId(tgUserId);
         User user = null;
         if(ouser.isEmpty()) {
-            List<Integer> userId_ = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
-            Integer userId = userId_.get(0);
-            user = userService.createUser(userId, tgUserId, null);
+            user = userService.createUser(tgUserId, null);
+
         }else{
             user = ouser.get();
         }
@@ -127,7 +122,7 @@ public class AddNoteService extends CommonNoteService{
             fileBytes = Base64.getDecoder().decode(fileBase64);
         }
 
-        Note note = noteService.createNote(idNote, userId, message, hash, fileBytes, fileName, mimeType);
+        Note note = noteService.createNote(userId, message, hash, fileBytes, fileName, mimeType);
         System.out.println("inserted nb_notes");
 
         //добавляем хеши
@@ -136,17 +131,12 @@ public class AddNoteService extends CommonNoteService{
             Optional<Hash> addHash = hashService.getHashByUserIdAndHash(userId, hashToAdd);
             Hash newHash = null;
             if(addHash.isEmpty()){
-                List<Integer> idHash_ = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
-                Integer idHash = idHash_.get(0);
-
-                newHash  = hashService.createHash(idHash, userId, hashToAdd,null);
+                newHash  = hashService.createHash(userId, hashToAdd,null);
             }else{
                 newHash = addHash.get();
             }
-            List<Integer> idNoteHash_ = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
-            Integer idNoteHash = idNoteHash_.get(0);
 
-            noteHashService.createNoteHash(idNoteHash, note.getId(), newHash.getId());
+            noteHashService.createNoteHash(note.getId(), newHash.getId());
 
         }
 

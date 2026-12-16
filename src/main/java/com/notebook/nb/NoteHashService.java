@@ -15,8 +15,8 @@ public class NoteHashService {
     }
 
     @Transactional
-    public NoteHash createNoteHash(int id, int noteId, int hashId) {
-        return noteHashRepository.save(new NoteHash(id, noteId, hashId));
+    public NoteHash createNoteHash(int noteId, int hashId) {
+        return noteHashRepository.save(new NoteHash(noteId, hashId));
     }
 
     @Transactional(readOnly = true)

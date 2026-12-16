@@ -14,8 +14,8 @@ import org.hibernate.annotations.SQLRestriction;
 public class Hash {
     @Column(name = "id")
     @Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
-    //@Formula("select nextval('nb_seq') id;")
+    @SequenceGenerator(name = "nb_seq", sequenceName = "nb_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "nb_seq")
     private int id;
 
     @Column(name = "ht")
@@ -33,6 +33,13 @@ public class Hash {
 
     public Hash(String hash){
         this.hash=hash;
+    }
+
+    public Hash(int userId, String hash, String alias){
+        this.userId=userId;
+        this.hash=hash;
+        this.alias=alias;
+
     }
 
     public Hash(int id, int userId, String hash, String alias){
