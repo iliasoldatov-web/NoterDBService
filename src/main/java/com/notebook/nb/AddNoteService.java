@@ -105,7 +105,15 @@ public class AddNoteService extends CommonNoteService{
         System.out.println("idNote=" + idNote);
 
         Optional<User> ouser = userService.getUserByTgId(tgUserId);
-        User user = ouser.get();
+        User user = null;
+        if(ouser.isEmpty()) {
+            List<Integer> userId_ = jdbcTemplate.query("select nextval('nb_seq') id;", (ResultSet resultSet, int rowNum) -> Integer.valueOf(resultSet.getInt("id")));
+            Integer userId = userId_.get(0);
+            user = userService.createUser(userId, tgUserId, null);
+        }else{
+            user = ouser.get();
+        }
+
         int userId = user.getId();
         System.out.println("userId=" + user.getId());
 

@@ -13,8 +13,8 @@ import org.hibernate.annotations.Formula;
 public class User {
     @Column(name = "id")
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Formula("select nextval('nb_seq') id;")
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    //@Formula("select nextval('nb_seq') id;")
     int id;
 
     @Column(name = "tg_id")
@@ -26,7 +26,8 @@ public class User {
     public User(){
 
     }
-    public User(String tgId, String tgName){
+    public User(int id, String tgId, String tgName){
+        this.id=id;
         this.tgId= tgId;
         this.tgName=tgName;
     }
