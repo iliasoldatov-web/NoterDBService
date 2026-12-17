@@ -43,14 +43,14 @@ public class NoteBook {
     }
 
     @RequestMapping(value = "/users", method = RequestMethod.GET)
-    public User getUser(@RequestParam String tgUserId) {
+    public User getUser(@RequestParam String tgUserId, @RequestParam(required=false) String userName) {
         log.info("call for users {}" + tgUserId);
         Optional<User> ouser = userService.getUserByTgId(tgUserId);
         User user = null;
         if(!ouser.isEmpty()){
             ouser.get();
         }else{
-            user = userService.createUser(tgUserId,"new");
+            user = userService.createUser(tgUserId, (userName==null || userName.length()==0)? "unknown" :userName);
         }
         return (user);
     }
