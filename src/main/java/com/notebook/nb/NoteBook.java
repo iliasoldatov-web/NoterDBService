@@ -3,6 +3,7 @@ package com.notebook.nb;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -71,10 +72,10 @@ public class NoteBook {
 
     @RequestMapping(value = "/notes", method = RequestMethod.POST)
     @ResponseBody
-    public String addNote(@RequestBody Request request) {
+    public ResponseEntity<Note> addNote(@RequestBody Request request) {
         System.out.println("add note user_id=<" + request.getTgUserId() + "> what=<" + request.getHash() + ">" + " " + request.getMessage());
         log.info("call for add note");
-        String result = noteBookService.addNote(request);
+        ResponseEntity<Note> result = noteBookService.addNote(request);
         return result;
 
     }

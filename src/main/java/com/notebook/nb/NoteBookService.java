@@ -1,6 +1,7 @@
 package com.notebook.nb;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +42,7 @@ public class NoteBookService {
         return request;
     }
 
-    public String addNote(Request request) {
+    public ResponseEntity<Note> addNote(Request request) {
         return addService.addNote(request);
     }
 
