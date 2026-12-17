@@ -42,7 +42,11 @@ public class RequestParser {
                 }
                 method = "-";
                 str = request.split("#");
-            }else{
+            }else if(request.substring(0,1).equals("#")) {
+                request = request.substring(1);
+                method = "#";
+                str = request.split("#");
+            } else{
                 str = request.split("#");
                 method = str[0];
 
@@ -113,8 +117,19 @@ public class RequestParser {
             case "HELP":
                 commandRequest.setType("HELP");
                 break;
+            case "#":
+                String hashToFind = request.replace("#", "");
+                System.out.println("hash=" + hashToFind);
+                commandRequest.setType("HASHS");
+                what = hashToFind.toUpperCase();
+                if(what.contains("#")){
+                    int indx = what.lastIndexOf("#");
+                    what = what.substring(indx+1);
+                }
+                commandRequest.setHash(what);
+                break;
             case "HASHS":
-                String hashToFind = request.replace("HASHS", "");
+                hashToFind = request.replace("HASHS", "");
                 System.out.println("hash=" + hashToFind);
                 commandRequest.setType("HASHS");
                 what = hashToFind.toUpperCase();
@@ -192,8 +207,10 @@ public class RequestParser {
         //RequestParser parser = new RequestParser("-DOC#PASSP", null);
         //RequestParser parser = new RequestParser("+#DOC#текст", null);
         //RequestParser parser = new RequestParser("-#DOC#PASSP", null);
-        RequestParser parser = new RequestParser("HASHS", null);
-        //RequestParser parser = new RequestParser("HASHS#TEST", null);
+        //RequestParser parser = new RequestParser("HASHS", null);
+        RequestParser parser = new RequestParser("HASHS#do", null);
+        //RequestParser parser = new RequestParser("#TEST", null);
+        //RequestParser parser = new RequestParser("#", null);
 
         Request request = parser.parse();
         System.out.println(request);
